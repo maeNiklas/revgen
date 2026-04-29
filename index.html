@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Webhook-formulär</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 1.75rem;
+    }
+
+    label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: .4rem;
+    }
+
+    input[type="url"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: .6rem .75rem;
+      font-size: .95rem;
+      color: #111;
+      transition: border-color .15s;
+      outline: none;
+      background: #fafafa;
+    }
+
+    input[type="url"]:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: #6366f1;
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 130px;
+    }
+
+    .field { margin-bottom: 1.25rem; }
+
+    .field:last-of-type { margin-bottom: 0; }
+
+    button {
+      margin-top: 1.5rem;
+      width: 100%;
+      padding: .7rem;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+    }
+
+    button:hover { background: #4f46e5; }
+    button:active { transform: scale(.98); }
+    button:disabled { background: #a5a6f6; cursor: not-allowed; }
+
+    #status {
+      margin-top: 1rem;
+      font-size: .88rem;
+      text-align: center;
+      min-height: 1.2em;
+    }
+
+    .status-ok  { color: #16a34a; }
+    .status-err { color: #dc2626; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #e5e7eb;
+      margin: 1.5rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Skicka till webhook</h1>
+
+    <div class="field">
+      <label for="webhookUrl">Webhook-URL</label>
+      <input type="url" id="webhookUrl" placeholder="https://hooks.example.com/…" />
+    </div>
+
+    <hr class="divider" />
+
+    <div class="field">
+      <label for="domain">Domännamn</label>
+      <input type="text" id="domain" placeholder="exempel.se" />
+    </div>
+
+    <div class="field">
+      <label for="message">Meddelande</label>
+      <textarea id="message" placeholder="Skriv ditt meddelande här…"></textarea>
+    </div>
+
+    <button id="sendBtn">Skicka</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const sendBtn   = document.getElementById("sendBtn");
+    const statusEl  = document.getElementById("status");
+
+    sendBtn.addEventListener("click", async () => {
+      const webhookUrl = document.getElementById("webhookUrl").value.trim();
+      const domain     = document.getElementById("domain").value.trim();
+      const message    = document.getElementById("message").value.trim();
+
+      statusEl.textContent = "";
+      statusEl.className   = "";
+
+      if (!webhookUrl) return showError("Ange en webhook-URL.");
+      if (!domain)     return showError("Ange ett domännamn.");
+      if (!message)    return showError("Skriv ett meddelande.");
+
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(webhookUrl);
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) throw new Error();
+      } catch {
+        return showError("Webhook-URL:en verkar ogiltig.");
+      }
+
+      sendBtn.disabled = true;
+      statusEl.textContent = "Skickar…";
+
+      try {
+        const res = await fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ domain, message, timestamp: new Date().toISOString() }),
+        });
+
+        if (res.ok) {
+          statusEl.textContent = "Skickat!";
+          statusEl.className   = "status-ok";
+        } else {
+          showError(`Servern svarade med status ${res.status}.`);
+        }
+      } catch (err) {
+        showError("Kunde inte nå webhook-URL:en. Kontrollera adressen och CORS-inställningar.");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+
+    function showError(msg) {
+      statusEl.textContent = msg;
+      statusEl.className   = "status-err";
+    }
+  </script>
+</body>
+</html>
