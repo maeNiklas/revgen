@@ -1,187 +1,724 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Webhook-formulär</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mindwile Mötescenter</title>
+<style>
+  :root {
+    --navy: #0e2a47;
+    --navy-2: #163a5e;
+    --blue: #1c6ea4;
+    --red: #d0201f;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #e2e6ec;
+    --text: #1c2733;
+    --muted: #64748b;
+    --radius: 14px;
+  }
+  * , *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.45;
+  }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f0f2f5;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
+  a { color: var(--blue); }
 
-    .card {
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 4px 24px rgba(0,0,0,.08);
-      padding: 2.5rem 2rem;
-      width: 100%;
-      max-width: 520px;
-    }
+  /* ---------- Top bar ---------- */
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: .9rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .brand { display: flex; align-items: center; gap: .75rem; }
+  .brand img { height: 26px; display: block; }
+  .brand-divider { width: 1px; height: 22px; background: var(--border); }
+  .brand-title { font-size: 1rem; font-weight: 700; color: var(--navy); letter-spacing: .01em; }
+  .topbar-date { font-size: .85rem; color: var(--muted); }
 
-    h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: #111;
-      margin-bottom: 1.75rem;
-    }
+  .container { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
 
-    label {
-      display: block;
-      font-size: .85rem;
-      font-weight: 600;
-      color: #444;
-      margin-bottom: .4rem;
-    }
+  h1, h2, h3 { color: var(--navy); margin: 0; }
 
-    input[type="url"],
-    input[type="text"],
-    textarea {
-      width: 100%;
-      border: 1.5px solid #d1d5db;
-      border-radius: 8px;
-      padding: .6rem .75rem;
-      font-size: .95rem;
-      color: #111;
-      transition: border-color .15s;
-      outline: none;
-      background: #fafafa;
-    }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 2.5rem 0 1rem;
+  }
+  .section-head h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
 
-    input[type="url"]:focus,
-    input[type="text"]:focus,
-    textarea:focus {
-      border-color: #6366f1;
-      background: #fff;
-    }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: .88rem;
+    transition: background .15s, transform .1s, box-shadow .15s;
+  }
+  .btn-primary {
+    background: var(--navy);
+    color: #fff;
+    padding: .55rem 1rem;
+  }
+  .btn-primary:hover { background: var(--navy-2); }
+  .btn-accent {
+    background: var(--red);
+    color: #fff;
+    padding: .65rem 1.2rem;
+  }
+  .btn-accent:hover { filter: brightness(1.08); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    padding: .5rem .7rem;
+  }
+  .btn-ghost:hover { background: #eef1f5; color: var(--text); }
+  .btn-danger-ghost {
+    background: transparent;
+    color: var(--red);
+    padding: .5rem .7rem;
+  }
+  .btn-danger-ghost:hover { background: #fdeceb; }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
 
-    textarea {
-      resize: vertical;
-      min-height: 130px;
-    }
+  /* ---------- Hero: next meeting ---------- */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, var(--blue) 130%);
+    border-radius: 20px;
+    padding: 2rem 2.2rem;
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(14,42,71,.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.06);
+  }
+  .hero-eyebrow {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: rgba(255,255,255,.7);
+    font-weight: 700;
+    margin-bottom: .5rem;
+  }
+  .hero-company { font-size: 1.6rem; font-weight: 700; color: #fff; margin-bottom: .2rem; }
+  .hero-meta { font-size: .95rem; color: rgba(255,255,255,.85); margin-bottom: 1.1rem; }
+  .hero-meta strong { color: #fff; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+    gap: .9rem 2rem;
+    margin-bottom: 1.3rem;
+  }
+  .hero-field-label {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: rgba(255,255,255,.6);
+    font-weight: 700;
+    margin-bottom: .2rem;
+  }
+  .hero-field-value { font-size: .92rem; color: rgba(255,255,255,.95); white-space: pre-wrap; }
+  .hero-actions { display: flex; gap: .7rem; flex-wrap: wrap; position: relative; z-index: 1; }
+  .hero-actions a.btn-accent, .hero-actions button { text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
+  .btn-outline-light {
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    padding: .65rem 1.2rem;
+    border: 1px solid rgba(255,255,255,.35);
+  }
+  .btn-outline-light:hover { background: rgba(255,255,255,.2); }
 
-    .field { margin-bottom: 1.25rem; }
+  .empty-hero {
+    text-align: center;
+    padding: 2.2rem;
+  }
+  .empty-hero .hero-eyebrow { color: rgba(255,255,255,.7); }
+  .empty-hero p { color: rgba(255,255,255,.85); margin: .4rem 0 1.2rem; }
 
-    .field:last-of-type { margin-bottom: 0; }
+  /* ---------- Meeting cards ---------- */
+  .meeting-list { display: flex; flex-direction: column; gap: .8rem; }
+  .meeting-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.3rem;
+  }
+  .meeting-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+  }
+  .meeting-when {
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: .2rem;
+  }
+  .meeting-company { font-size: 1.05rem; font-weight: 700; color: var(--navy); }
+  .meeting-sub { font-size: .85rem; color: var(--muted); margin-top: .15rem; }
+  .meeting-actions-row { display: flex; align-items: center; gap: .3rem; flex-shrink: 0; }
+  .chevron { transition: transform .15s; color: var(--muted); }
+  .meeting-card.open .chevron { transform: rotate(180deg); }
 
-    button {
-      margin-top: 1.5rem;
-      width: 100%;
-      padding: .7rem;
-      background: #6366f1;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background .15s, transform .1s;
-    }
+  .meeting-body { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .meeting-card.open .meeting-body { display: block; }
 
-    button:hover { background: #4f46e5; }
-    button:active { transform: scale(.98); }
-    button:disabled { background: #a5a6f6; cursor: not-allowed; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(140px, 1fr)); gap: .9rem 2rem; margin-bottom: 1rem; }
+  .detail-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; margin-bottom: .2rem; }
+  .detail-value { font-size: .9rem; color: var(--text); white-space: pre-wrap; }
+  .detail-value.empty { color: #a5adba; font-style: italic; }
 
-    #status {
-      margin-top: 1rem;
-      font-size: .88rem;
-      text-align: center;
-      min-height: 1.2em;
-    }
+  .meeting-footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
 
-    .status-ok  { color: #16a34a; }
-    .status-err { color: #dc2626; }
+  .badge-no-link { font-size: .8rem; color: var(--muted); font-style: italic; }
 
-    .divider {
-      border: none;
-      border-top: 1px solid #e5e7eb;
-      margin: 1.5rem 0;
-    }
-  </style>
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+
+  details.past-toggle { margin-top: 1.5rem; }
+  details.past-toggle summary {
+    cursor: pointer;
+    font-size: .85rem;
+    color: var(--muted);
+    font-weight: 600;
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+  }
+  details.past-toggle summary::-webkit-details-marker { display: none; }
+  details.past-toggle .meeting-list { margin-top: 1rem; }
+  .meeting-card.past { opacity: .7; }
+
+  /* ---------- Dialog / form ---------- */
+  dialog {
+    border: none;
+    border-radius: 18px;
+    padding: 0;
+    width: 100%;
+    max-width: 560px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  }
+  dialog::backdrop { background: rgba(14,42,71,.45); }
+  .dialog-inner { padding: 1.8rem; max-height: 85vh; overflow-y: auto; }
+  .dialog-inner h3 { font-size: 1.2rem; margin-bottom: 1.3rem; }
+
+  .field { margin-bottom: 1.1rem; }
+  .field label { display: block; font-size: .82rem; font-weight: 600; color: #3a4756; margin-bottom: .35rem; }
+  .field .hint { font-weight: 400; color: var(--muted); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  input[type="text"], input[type="date"], input[type="time"], input[type="url"], textarea {
+    width: 100%;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    padding: .55rem .7rem;
+    font-size: .92rem;
+    font-family: inherit;
+    color: var(--text);
+    background: #fafbfc;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, textarea:focus { border-color: var(--blue); background: #fff; }
+  textarea { resize: vertical; min-height: 90px; }
+
+  .dialog-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.5rem; }
+
+  /* ---------- Footer ---------- */
+  .page-footer {
+    max-width: 1000px;
+    margin: 3rem auto 0;
+    padding: 1.2rem 1.5rem 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .8rem;
+    font-size: .8rem;
+    color: var(--muted);
+  }
+  .footer-actions { display: flex; gap: .4rem; }
+  .footer-actions button { font-size: .78rem; padding: .4rem .7rem; }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy);
+    color: #fff;
+    padding: .7rem 1.2rem;
+    border-radius: 999px;
+    font-size: .85rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 560px) {
+    .hero-grid, .detail-grid, .two-col { grid-template-columns: 1fr; }
+    .hero { padding: 1.5rem; }
+    .topbar-date { display: none; }
+  }
+</style>
 </head>
 <body>
-  <div class="card">
-    <h1>Skicka till webhook</h1>
 
-    <div class="field">
-      <label for="webhookUrl">Webhook-URL</label>
-      <input type="url" id="webhookUrl" placeholder="https://hooks.example.com/…" />
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="assets/mindwile-logo.jpg" alt="Mindwile" />
+        <div class="brand-divider"></div>
+        <div class="brand-title">Mötescenter</div>
+      </div>
+      <div class="topbar-date" id="topbarDate"></div>
     </div>
-
-    <hr class="divider" />
-
-    <div class="field">
-      <label for="domain">Domännamn</label>
-      <input type="text" id="domain" placeholder="exempel.se" />
-    </div>
-
-    <div class="field">
-      <label for="message">Meddelande</label>
-      <textarea id="message" placeholder="Skriv ditt meddelande här…"></textarea>
-    </div>
-
-    <button id="sendBtn">Skicka</button>
-    <div id="status"></div>
   </div>
 
-  <script>
-    const sendBtn   = document.getElementById("sendBtn");
-    const statusEl  = document.getElementById("status");
+  <div class="container">
 
-    sendBtn.addEventListener("click", async () => {
-      const webhookUrl = document.getElementById("webhookUrl").value.trim();
-      const domain     = document.getElementById("domain").value.trim();
-      const message    = document.getElementById("message").value.trim();
+    <div id="heroSlot"></div>
 
-      statusEl.textContent = "";
-      statusEl.className   = "";
+    <div class="section-head">
+      <h2>Kommande möten</h2>
+      <button class="btn-primary" id="addMeetingBtn">+ Lägg till möte</button>
+    </div>
+    <div id="upcomingList" class="meeting-list"></div>
+    <div id="upcomingEmpty" class="empty-state" style="display:none;">
+      Inga fler kommande möten inlagda. Klicka på <strong>Lägg till möte</strong> för att komma igång.
+    </div>
 
-      if (!webhookUrl) return showError("Ange en webhook-URL.");
-      if (!domain)     return showError("Ange ett domännamn.");
-      if (!message)    return showError("Skriv ett meddelande.");
+    <details class="past-toggle" id="pastToggle" style="display:none;">
+      <summary>▾ Visa tidigare möten (<span id="pastCount">0</span>)</summary>
+      <div id="pastList" class="meeting-list"></div>
+    </details>
 
-      let parsedUrl;
-      try {
-        parsedUrl = new URL(webhookUrl);
-        if (!["http:", "https:"].includes(parsedUrl.protocol)) throw new Error();
-      } catch {
-        return showError("Webhook-URL:en verkar ogiltig.");
-      }
+  </div>
 
-      sendBtn.disabled = true;
-      statusEl.textContent = "Skickar…";
+  <div class="page-footer">
+    <span>Sparas lokalt i den här webbläsaren.</span>
+    <div class="footer-actions">
+      <button class="btn-ghost" id="exportBtn">Exportera backup</button>
+      <button class="btn-ghost" id="importBtn">Importera backup</button>
+      <input type="file" id="importFile" accept="application/json" hidden />
+    </div>
+  </div>
 
-      try {
-        const res = await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ domain, message, timestamp: new Date().toISOString() }),
-        });
+  <dialog id="meetingDialog">
+    <div class="dialog-inner">
+      <h3 id="dialogTitle">Lägg till möte</h3>
+      <form id="meetingForm">
+        <input type="hidden" id="meetingId" />
 
-        if (res.ok) {
-          statusEl.textContent = "Skickat!";
-          statusEl.className   = "status-ok";
-        } else {
-          showError(`Servern svarade med status ${res.status}.`);
-        }
-      } catch (err) {
-        showError("Kunde inte nå webhook-URL:en. Kontrollera adressen och CORS-inställningar.");
-      } finally {
-        sendBtn.disabled = false;
-      }
+        <div class="field">
+          <label for="company">Kund / företag *</label>
+          <input type="text" id="company" placeholder="t.ex. Acme AB" required />
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label for="date">Datum *</label>
+            <input type="date" id="date" required />
+          </div>
+          <div class="field">
+            <label for="time">Tid</label>
+            <input type="time" id="time" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="participants">Deltagare <span class="hint">(valfritt)</span></label>
+          <input type="text" id="participants" placeholder="t.ex. Anna Svensson (VD), Erik (CTO)" />
+        </div>
+
+        <div class="field">
+          <label for="goal">Mål med mötet <span class="hint">(valfritt)</span></label>
+          <input type="text" id="goal" placeholder="t.ex. Få signerat avtal, visa demo, förhandla scope" />
+        </div>
+
+        <div class="field">
+          <label for="notes">Möte-prep / agenda <span class="hint">(valfritt)</span></label>
+          <textarea id="notes" placeholder="Bakgrund, öppna frågor, punkter att ta upp…"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="link">Länk till presentation <span class="hint">(PPT, Google Slides, Canva …)</span></label>
+          <input type="url" id="link" placeholder="https://…" />
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn-ghost" id="cancelDialogBtn">Avbryt</button>
+          <button type="button" class="btn-danger-ghost" id="deleteMeetingBtn" style="display:none;">Ta bort möte</button>
+          <button type="submit" class="btn-primary">Spara möte</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "mindwile-meetings-v1";
+
+  /** @typedef {{id:string, company:string, date:string, time:string, participants:string, goal:string, notes:string, link:string}} Meeting */
+
+  /** @type {Meeting[]} */
+  let meetings = loadMeetings();
+
+  const el = (id) => document.getElementById(id);
+  const topbarDate = el("topbarDate");
+  const heroSlot = el("heroSlot");
+  const upcomingList = el("upcomingList");
+  const upcomingEmpty = el("upcomingEmpty");
+  const pastToggle = el("pastToggle");
+  const pastList = el("pastList");
+  const pastCount = el("pastCount");
+  const dialog = el("meetingDialog");
+  const dialogTitle = el("dialogTitle");
+  const form = el("meetingForm");
+  const deleteBtn = el("deleteMeetingBtn");
+  const toastEl = el("toast");
+
+  {
+    const raw = new Date().toLocaleDateString("sv-SE", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric"
     });
+    topbarDate.textContent = raw.charAt(0).toUpperCase() + raw.slice(1);
+  }
 
-    function showError(msg) {
-      statusEl.textContent = msg;
-      statusEl.className   = "status-err";
+  function loadMeetings() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
     }
-  </script>
+  }
+
+  function saveMeetings() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(meetings));
+  }
+
+  function meetingDateTime(m) {
+    return new Date(`${m.date}T${m.time || "00:00"}`);
+  }
+
+  function startOfToday() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function isPast(m) {
+    const dt = meetingDateTime(m);
+    if (m.time) return dt.getTime() < Date.now();
+    // no time set: only "past" once the whole day has passed
+    const dayEnd = new Date(`${m.date}T23:59:59`);
+    return dayEnd.getTime() < Date.now();
+  }
+
+  function fmtDate(m) {
+    const dt = meetingDateTime(m);
+    const today = startOfToday();
+    const dayDiff = Math.round((new Date(m.date).setHours(0,0,0,0) - today.getTime()) / 86400000);
+
+    let dayLabel;
+    if (dayDiff === 0) dayLabel = "Idag";
+    else if (dayDiff === 1) dayLabel = "Imorgon";
+    else if (dayDiff === -1) dayLabel = "Igår";
+    else if (dayDiff > 1 && dayDiff <= 6) dayLabel = dt.toLocaleDateString("sv-SE", { weekday: "long" });
+    else dayLabel = dt.toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: dt.getFullYear() !== today.getFullYear() ? "numeric" : undefined });
+
+    dayLabel = dayLabel.charAt(0).toUpperCase() + dayLabel.slice(1);
+    return m.time ? `${dayLabel} · ${m.time}` : dayLabel;
+  }
+
+  function escapeHtml(str) {
+    return (str || "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function sortAsc(list) {
+    return [...list].sort((a, b) => meetingDateTime(a) - meetingDateTime(b));
+  }
+  function sortDesc(list) {
+    return [...list].sort((a, b) => meetingDateTime(b) - meetingDateTime(a));
+  }
+
+  function render() {
+    const upcoming = sortAsc(meetings.filter((m) => !isPast(m)));
+    const past = sortDesc(meetings.filter(isPast));
+
+    renderHero(upcoming[0] || null);
+    renderList(upcomingList, upcoming, false);
+    upcomingEmpty.style.display = upcoming.length ? "none" : "block";
+
+    if (past.length) {
+      pastToggle.style.display = "block";
+      pastCount.textContent = past.length;
+      renderList(pastList, past, true);
+    } else {
+      pastToggle.style.display = "none";
+      pastList.innerHTML = "";
+    }
+  }
+
+  function renderHero(next) {
+    if (!next) {
+      heroSlot.innerHTML = `
+        <div class="hero empty-hero">
+          <div class="hero-eyebrow">Nästa möte</div>
+          <p>Inget möte inplanerat just nu.</p>
+          <button class="btn-accent" id="heroAddBtn">+ Lägg till möte</button>
+        </div>`;
+      el("heroAddBtn").addEventListener("click", () => openDialog());
+      return;
+    }
+
+    const fields = [];
+    if (next.participants) fields.push(["Deltagare", next.participants]);
+    if (next.goal) fields.push(["Mål med mötet", next.goal]);
+
+    heroSlot.innerHTML = `
+      <div class="hero">
+        <div class="hero-eyebrow">Nästa möte · ${fmtDate(next)}</div>
+        <div class="hero-company">${escapeHtml(next.company)}</div>
+        ${fields.map(([label, val]) => `
+          <div class="hero-field-label">${label}</div>
+          <div class="hero-field-value" style="margin-bottom:.7rem;">${escapeHtml(val)}</div>
+        `).join("")}
+        ${next.notes ? `
+          <div class="hero-field-label">Prep / agenda</div>
+          <div class="hero-field-value" style="margin-bottom:1.1rem;">${escapeHtml(next.notes)}</div>
+        ` : ""}
+        <div class="hero-actions">
+          ${next.link ? `<a class="btn-accent" href="${escapeHtml(next.link)}" target="_blank" rel="noopener">Öppna presentation ↗</a>` : `<span class="hero-field-value" style="opacity:.8;">Ingen presentation länkad</span>`}
+          <button class="btn-outline-light" id="heroEditBtn">Redigera möte</button>
+        </div>
+      </div>`;
+    el("heroEditBtn").addEventListener("click", () => openDialog(next.id));
+  }
+
+  function renderList(container, list, isPastList) {
+    if (!list.length) { container.innerHTML = ""; return; }
+    container.innerHTML = list.map((m) => meetingCardHtml(m, isPastList)).join("");
+
+    list.forEach((m) => {
+      const card = container.querySelector(`[data-id="${m.id}"]`);
+      if (!card) return;
+      card.querySelector(".meeting-top").addEventListener("click", () => card.classList.toggle("open"));
+      card.querySelector(".edit-btn").addEventListener("click", (e) => { e.stopPropagation(); openDialog(m.id); });
+    });
+  }
+
+  function meetingCardHtml(m, isPastList) {
+    const hasExtra = m.participants || m.goal || m.notes;
+    return `
+      <div class="meeting-card${isPastList ? " past" : ""}" data-id="${m.id}">
+        <div class="meeting-top">
+          <div>
+            <div class="meeting-when">${fmtDate(m)}</div>
+            <div class="meeting-company">${escapeHtml(m.company)}</div>
+            ${!hasExtra && !m.link ? "" : `<div class="meeting-sub">${m.link ? "Presentation länkad" : "Ingen presentation länkad"}</div>`}
+          </div>
+          <div class="meeting-actions-row">
+            <button class="btn-ghost edit-btn" title="Redigera">Redigera</button>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="meeting-body">
+          <div class="detail-grid">
+            <div>
+              <div class="detail-label">Deltagare</div>
+              <div class="detail-value${m.participants ? "" : " empty"}">${m.participants ? escapeHtml(m.participants) : "Inte angivet"}</div>
+            </div>
+            <div>
+              <div class="detail-label">Mål med mötet</div>
+              <div class="detail-value${m.goal ? "" : " empty"}">${m.goal ? escapeHtml(m.goal) : "Inte angivet"}</div>
+            </div>
+          </div>
+          <div class="detail-label">Prep / agenda</div>
+          <div class="detail-value${m.notes ? "" : " empty"}" style="margin-bottom:1rem;">${m.notes ? escapeHtml(m.notes) : "Inga anteckningar"}</div>
+          <div class="meeting-footer-row">
+            ${m.link
+              ? `<a class="btn-accent" href="${escapeHtml(m.link)}" target="_blank" rel="noopener">Öppna presentation ↗</a>`
+              : `<span class="badge-no-link">Ingen presentation länkad</span>`}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function openDialog(id) {
+    form.reset();
+    el("meetingId").value = "";
+    deleteBtn.style.display = "none";
+    dialogTitle.textContent = "Lägg till möte";
+
+    if (id) {
+      const m = meetings.find((x) => x.id === id);
+      if (m) {
+        el("meetingId").value = m.id;
+        el("company").value = m.company || "";
+        el("date").value = m.date || "";
+        el("time").value = m.time || "";
+        el("participants").value = m.participants || "";
+        el("goal").value = m.goal || "";
+        el("notes").value = m.notes || "";
+        el("link").value = m.link || "";
+        dialogTitle.textContent = "Redigera möte";
+        deleteBtn.style.display = "inline-block";
+      }
+    } else {
+      el("date").value = new Date().toISOString().slice(0, 10);
+    }
+    dialog.showModal();
+  }
+
+  el("addMeetingBtn").addEventListener("click", () => openDialog());
+  el("cancelDialogBtn").addEventListener("click", () => dialog.close());
+
+  dialog.addEventListener("click", (e) => {
+    const rect = dialog.getBoundingClientRect();
+    const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+    if (!inside) dialog.close();
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = el("meetingId").value || String(Date.now()) + Math.random().toString(16).slice(2);
+    const data = {
+      id,
+      company: el("company").value.trim(),
+      date: el("date").value,
+      time: el("time").value,
+      participants: el("participants").value.trim(),
+      goal: el("goal").value.trim(),
+      notes: el("notes").value.trim(),
+      link: el("link").value.trim(),
+    };
+    if (!data.company || !data.date) return;
+
+    const idx = meetings.findIndex((m) => m.id === id);
+    if (idx >= 0) meetings[idx] = data;
+    else meetings.push(data);
+
+    saveMeetings();
+    render();
+    dialog.close();
+    showToast("Möte sparat");
+  });
+
+  deleteBtn.addEventListener("click", () => {
+    const id = el("meetingId").value;
+    if (!id) return;
+    if (!confirm("Ta bort det här mötet?")) return;
+    meetings = meetings.filter((m) => m.id !== id);
+    saveMeetings();
+    render();
+    dialog.close();
+    showToast("Möte borttaget");
+  });
+
+  el("exportBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(meetings, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mindwile-moten-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Backup exporterad");
+  });
+
+  el("importBtn").addEventListener("click", () => el("importFile").click());
+  el("importFile").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed)) throw new Error("Ogiltigt format");
+        const existingIds = new Set(meetings.map((m) => m.id));
+        let added = 0;
+        parsed.forEach((m) => {
+          if (m && m.id && !existingIds.has(m.id)) { meetings.push(m); added++; }
+        });
+        saveMeetings();
+        render();
+        showToast(`${added} möten importerade`);
+      } catch {
+        showToast("Kunde inte läsa filen");
+      } finally {
+        e.target.value = "";
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  let toastTimer;
+  function showToast(msg) {
+    clearTimeout(toastTimer);
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  }
+
+  render();
+})();
+</script>
+
 </body>
 </html>
